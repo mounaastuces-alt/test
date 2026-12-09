@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اختبار شفرة التناغم | Mouna Astuces</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#FAF7F2;--bg2:#F5EFE6;--rose:#D4A5A5;--gold:#C5A059;--wine:#7A1F3D;--ink:#1E1E1E;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tajawal,sans-serif;line-height:1.9;font-size:17px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--bg2);border-bottom:1px solid var(--rose)}
+.logo{height:44px;width:auto;mix-blend-mode:multiply}
+.brand{font-weight:700;color:var(--wine);font-size:19px;display:flex;gap:8px;align-items:center}
+.wrap{max-width:720px;margin:0 auto;padding:24px 18px 60px}
+.card{background:#fff;border:1px solid #eadfd0;border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 4px 18px rgba(122,31,61,.06)}
+h1{color:var(--wine);font-size:28px;line-height:1.6;margin:8px 0 12px}
+h2{color:var(--wine);font-size:22px;margin:0 0 8px}
+.btn{font-family:inherit;font-size:17px;font-weight:600;border:0;border-radius:30px;padding:12px 26px;cursor:pointer;background:var(--wine);color:#fff;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--wine);border:1.5px solid var(--wine);padding:8px 18px;font-size:15px}
+.btn.gold{background:var(--gold)}
+.btn:disabled{opacity:.4}
+.sub{color:#555;margin:0 0 18px}
+.bar{height:8px;background:var(--bg2);border-radius:8px;overflow:hidden;margin:6px 0 20px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--gold));transition:width .3s}
+.opt{display:block;width:100%;text-align:right;font-family:inherit;font-size:16px;line-height:1.8;background:var(--bg);border:1.5px solid #e6d9c6;border-radius:14px;padding:13px 16px;margin-bottom:10px;cursor:pointer;color:var(--ink)}
+.opt.sel{border-color:var(--wine);background:#f8e9e9}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.warn{color:#a02040;font-size:15px;min-height:24px}
+.tag{display:inline-block;background:var(--bg2);color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:0 14px;font-size:14px}
+ul{padding-inline-start:20px}
+.hide{display:none}
+.hr{height:1px;background:var(--rose);opacity:.5;margin:18px 0}
+footer{text-align:center;color:#777;font-size:14px;padding:10px 0 30px}
+</style>
+</head>
+<body>
+<header>
+  <!-- اللوغو: استبدلي src بـ "logo.png" (ضعي الصورة بجانب الملف) أو غيّري LOGO_SRC في الكود -->
+  <div class="brand"><img class="logo" src="logo.png" alt="شعار Mouna Astuces">Mouna Astuces</div>
+  <button class="btn ghost" id="restartTop">إعادة الاختبار</button>
+</header>
+<div class="wrap">
+
+<!-- قسم البداية -->
+<section id="hero" class="card" style="text-align:center">
+  <span class="tag">اختبار مجاني · 10 أسئلة</span>
+  <h1>اكتشفي نمطكِ الحقيقي في العلاقة مع الرجل في أقل من دقيقتين</h1>
+  <p class="sub">اختبار «شفرة التناغم: اكتشفي نمطكِ في التعامل مع الرجل والعلاقة» مجاني ومكوّن من 10 أسئلة، يعتمد على خبرة الاستشارات الواقعية ودراسة علم النفس والذكاء العاطفي والإرشاد الأسري، بعيداً عن العشوائية والنصائح السطحية.</p>
+  <button class="btn" id="start">ابدئي الاختبار المجاني الآن</button>
+</section>
+
+<!-- واجهة الاختبار -->
+<section id="quiz" class="card hide">
+  <div style="display:flex;justify-content:space-between;color:#777;font-size:15px"><span id="qnum"></span><span>من 10</span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <h2 id="qtext"></h2>
+  <div id="opts"></div>
+  <div class="warn" id="warn"></div>
+  <div class="nav">
+    <button class="btn ghost" id="prev">السابق</button>
+    <button class="btn" id="next">التالي</button>
+  </div>
+</section>
+
+<!-- النتيجة -->
+<section id="result" class="hide"></section>
+<footer><img class="logo" src="logo.png" alt="شعار Mouna Astuces" style="height:70px;display:block;margin:0 auto 6px">© Mouna Astuces / Coach Mouna</footer>
+</div>
+
+<script>
+/* ===== إعدادات قابلة للتعديل ===== */
+// ضعي هنا رابط الشراء بالدولار
+// ضعي true لاستعمال الشعار المدمج، أو false لاستعمال الملف logo.png
+const USE_EMBEDDED_LOGO = true;
+const LOGO_SRC = "data:image/jpeg;base64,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";
+const BUY_URL = "";                      // مثال: "https://..."
+const BUY_LABEL = "[ضع رابط الشراء بالدولار هنا]";
+const IG_URL = "https://instagram.com/mouna_astuces";
+// رقم الواتساب بالصيغة الدولية (الجزائر 213 بدون الصفر الأول)
+const WA_NUMBER = "213791672410";
+// الرسالة التي تصلكِ جاهزة عند ضغط الزر
+const WA_MSG = "مرحباً، أنا مهتمة بطلب كتاب شفرة التناغم";
+const WA_URL = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(WA_MSG);
+// أولوية كسر التعادل (الأول = الأعلى أولوية)
+const TIE_ORDER = ["conscious","surrender","chase"];
+
+/* ===== الأسئلة: كل خيار بالترتيب [chase, surrender, conscious] ===== */
+const Q = [
+["عندما يتأخر الرجل في الرد أو يقل تواصله فجأة، ما أول رد فعل يغلب عليكِ؟",
+ "أرسل عدة رسائل أو أتصل لأطمئن وأعرف السبب لأن القلق يسيطر عليّ فوراً.",
+ "أكتم ضيقي وأقول في نفسي «لعله مشغول» ثم أنسحب بهدوء دون أن أُظهر عتابي.",
+ "أُهدّئ نفسي وأمنحه مساحة طبيعية دون قلق أو مطاردة، وأنشغل بيومي واهتماماتي."],
+["عندما يغضب الرجل أو ينفعل بسبب ضغوط خارجية، كيف تتصرفين غالباً؟",
+ "أُلاحقه بالأسئلة والرجاء كي يهدأ ويخبرني ما به لأنني أخاف أن يبتعد عني.",
+ "أتنازل عن حقي وأُرضيه حتى لو لم أكن مخطئة فقط لتجنّب الصدام والتوتر.",
+ "ألتزم الهدوء وأمتص الانفعال دون صراع أو إلغاء لذاتي، وأضع حدوداً واضحة إذا تجاوز حدود الاحترام."],
+["كيف تطلبين احتياجكِ أو حقكِ في العلاقة عادةً؟",
+ "أطلب بإلحاح أو أُكثر من التذكير حتى أشعر أنني أخذتُ الاهتمام الذي يطمئنني.",
+ "أؤجّل طلبي أو أستغني عنه حتى لا أُثقل عليه أو أُفهم أنني «نكديّة».",
+ "أطلب بوضوح ولطف وثقة دون مرارة أو لوم، وأترك مساحة متوازنة للتجاوب."],
+["ما الذي يصف علاقتكِ بوقتكِ واهتماماتكِ عندما تكونين في علاقة؟",
+ "يصبح هو محور تفكيري ووقتي، وأراقب حضوره وتفاعله باستمرار.",
+ "أُقدّم رغباته ومواعيده على حساب راحتي وأهدافي دون أن أُعبّر عن تعبي.",
+ "أحافظ على كياني واستقلالي العاطفي وهواياتي، وأمنح العلاقة حضوراً متوازناً وناعماً."],
+["عندما تشعرين بعدم التقدير أو الجفاء في العلاقة، كيف يظهر ذلك عليكِ؟",
+ "أُبادر أكثر وأبذل جهداً مضاعفاً لاستعادة قربه واهتمامه.",
+ "أُغلق على نفسي وأصمت ببرود أو أنسحب عاطفياً دون شرح واضح.",
+ "أُعبّر بهدوء عن شعوري بلغة واضحة ومتزنة، وأُعيد ضبط توازني واستحقاقي."],
+["كيف تتعاملين مع الخلاف أو سوء الفهم بينكما؟",
+ "أُريد حسم الأمر فوراً لأن بقاء التوتر يوترني بشدة ويجعلني أخشى الفقد.",
+ "أبتلع الكلام وأساير الوضع حتى تمر العاصفة حتى لو بقيتُ مجروحة من الداخل.",
+ "أختار التوقيت واللغة الهادئة لتحويل الخلاف إلى حوار بنّاء يحفظ الاحترام والود."],
+["ما هو موقفكِ الحقيقي من «الحدود» في العلاقة؟",
+ "أخشى أن أضع حدوداً صارمة لكي لا ينفر أو يبتعد عني.",
+ "أجد صعوبة في قول «لا» وأتنازل كثيراً ثم أندم لاحقاً.",
+ "أضع حدوداً واضحة برقة وثبات لأن الحدود تحمي كرامتي وتُرسّخ الاحترام المتبادل."],
+["عندما يصمت الرجل لفترة أو يأخذ مسافة لنفسه، ماذا يدور في ذهنكِ؟",
+ "أفترض الأسوأ وأشعر أن هناك خطباً ما أو أن اهتمامه بي قد تراجع.",
+ "أكتفي بالصمت والانتظار السلبي وأكبت مشاعري دون أن أعرف كيف أتصرف.",
+ "أتفهم أن المسافة أو الصمت قد يكونان حاجة طبيعية للترميم أو التفكير، ولا أربط قيمتي بهما."],
+["ما الذي يميّز أسلوبكِ في إظهار المحبة والتقدير في العلاقة؟",
+ "أُغدق في الاهتمام والمبادرة وأنتظر مقابلاً عاطفياً يطمئن قلبي باستمرار.",
+ "أُقدّم تضحيات صامتة وكثيرة لكنني لا أُحسن التعبير عن حاجتي للتقدير بوضوح.",
+ "أُمارس التقدير والامتنان الذكي بوعي واتزان دون تضحية عمياء أو ذوبان للنفس."],
+["ما الهدف الأقرب لما تبحثين عنه الآن في علاقتكِ؟",
+ "التخلص من القلق والتعلّق والانتظار، واستعادة طمأنينتي وجاذبيتي.",
+ "التوقف عن التنازلات المرهقة والانسحاب الصامت، وتعلم المطالبة بحقي بهدوء وثقة.",
+ "الحفاظ على التناغم والاستدامة وتجديد الشغف والقيادة الناعمة على المدى الطويل."]
+];
+const KEYS = ["chase","surrender","conscious"];
+
+/* ===== نتائج الأنماط ===== */
+const R = {
+chase:{name:"المطاردة والتعلّق",
+ text:"عندما يقل تواصل الرجل أو يصمت أو يبتعد قليلاً، يشتعل القلق داخلكِ فتسارعين إلى الرسائل والأسئلة والمبادرة الزائدة أو مراقبة حضوره لتستعيدي إحساس الأمان. المشكلة أن خوفكِ من الفقد يدفعه إلى الانكماش أو الهروب، بينما يرهقكِ نفسياً ويجعلكِ تربطين قيمتكِ وهدوءكِ بردود أفعاله.",
+ book:[["الفصل الأول: فك الشفرة، سيكولوجية الرجل","المحطة الثانية «شيفرة الصمت: متى يكون الصمت ذهباً؟»: تفهمين صمت الرجل و«الكهف» والترميم الداخلي، وتتعلمين قاعدة «التنفس لا التحقيق» وتوفير «الأوكسجين العاطفي». والمحطة الرابعة «المسافة الآمنة وسر الرباط المطاطي»: تفهمين لماذا يبتعد ليعود بشوق، وكيف توقفين الملاحقة وتستعيدين مركز ثقلكِ."],["الفصل الثالث: مغناطيس الاستحقاق، كيف تكونين أنتِ «الجائزة»؟","المحطة الأولى «تحطيم معتقدات التضحية العمياء»: تتخلصين من العطاء الزائد بدافع الخوف. المحطة الثانية «فن المسافة»: تجعلينه يفتقدكِ ويسعى إليكِ بذكاء. المحطة الرابعة «الاكتفاء الذاتي»: تبنين عالمكِ الخاص واهتماماتكِ حتى لا ينهار مزاجكِ بغيابه."]]},
+surrender:{name:"التنازل والانسحاب الصامت",
+ text:"تميلين إلى كتم ضيقكِ وتقديم راحته وطلباته على حساب نفسكِ لتجنّب الصدام، أو حتى لا يُقال عنكِ «نكديّة» أو ثقيلة. وعندما يفيض بكِ الكيل تنسحبين بصمت أو تبتلعين الألم فتتراكم مشاعر الغبن والتعب. هذا الأسلوب لا يحل المشكلة من جذورها، بل قد يعلّم الآخر أن حدودكِ مرنة جداً على حساب كرامتكِ وراحتكِ.",
+ book:[["الفصل الثاني: دستور الاحترام والاحتواء، فن القيادة الأنثوية","المحطة الأولى «الفرق الجوهري بين السيطرة والقيادة»: تفرقين بين القيادة الناعمة والخضوع أو التسلط. والمحطة الثانية «سيكولوجية الحدود: كيف تفرضين احترامكِ برقة وصلابة؟»: تتعلمين قول «لا» برقي، والتمييز بين المرونة والتنازل، وبناء «ميثاق الاستحقاق» لحماية ذاتكِ."],["الفصل الرابع: التواصل الذكي، كيف تطلبين ما تريدين بكل حب؟","المحطة الثانية «فن العتاب الرقيق: نبرة الصوت والتوقيت»: تعاتبينه بلطف دون صراخ أو كبت. المحطة الثالثة «لغة الأنا»: تعبّرين عن مشاعركِ بوضوح دون هجوم أو لوم. المحطة الرابعة «كيف تحصلين على ما تريدين دون أن تطلبي بمرارة؟»: تطلبين حقوقكِ واحتياجاتكِ بدلال ووضوح وثقة دون نكد."]]},
+conscious:{name:"الوعي والقيادة الناعمة",
+ text:"تمتلكين وعياً جيداً وهدوءاً وقدرة على فهم ما وراء السلوك، وتقودين العلاقة بنعومة واتزان دون صدام أو ذوبان للنفس. التحدي الأساسي أمامكِ الآن هو الاستمرارية: حماية هذا التوازن على المدى الطويل، وتجديد الشغف وكسر الروتين، وإدارة الأزمات والمحيط الخارجي بثبات حتى تبقى العلاقة حية ومتجددة.",
+ book:[["الفصل الثاني: دستور الاحترام والاحتواء","لتعزيز «المرفأ والاحتواء» و«المدح الذكي» الذي يرسّخ مكانتكِ في قلبه."],["الفصل الثالث: مغناطيس الاستحقاق","خصوصاً المحطة الخامسة «الامتنان والتقدير الذكي» للحفاظ على جاذبيتكِ واستحقاقكِ العالي بوعي."],["الفصل الخامس: شفرة الاستدامة، بناء علاقة لا تموت","المحطة الأولى «الذكاء الاجتماعي مع محيط الرجل»: إدارة علاقتكِ بأهله وأصدقائه وحماية خصوصيتكما. المحطة الثانية «كيف تكسرين الروتين وتجددين شفرة التناغم»: لإشعال الشغف. المحطة الثالثة «إدارة الأزمات الكبرى بهدوء الملكات». المحطة الرابعة «ميثاق الحب الأبدي»: لترسيخ علاقة مستقرة وممتدة."]]}
+};
+
+/* ===== المنطق ===== */
+const $ = id => document.getElementById(id);
+let cur = 0, ans = new Array(10).fill(null);
+
+function show(id){["hero","quiz","result"].forEach(s=>$(s).classList.toggle("hide",s!==id));window.scrollTo(0,0)}
+function render(){
+  const q = Q[cur];
+  $("qnum").textContent = "السؤال " + (cur+1);
+  $("prog").style.width = ((cur+1)*10)+"%";
+  $("qtext").textContent = q[0];
+  $("warn").textContent = "";
+  // ترتيب الخيارات يدور حسب رقم السؤال حتى لا يظهر النمط في موضع ثابت
+  const order = [0,1,2].map(i=>(i+cur)%3);
+  $("opts").innerHTML = "";
+  order.forEach(k=>{
+    const b = document.createElement("button");
+    b.className = "opt" + (ans[cur]===k ? " sel" : "");
+    b.textContent = q[k+1];
+    b.onclick = ()=>{ans[cur]=k;render()};
+    $("opts").appendChild(b);
+  });
+  $("prev").style.visibility = cur===0 ? "hidden" : "visible";
+  $("next").textContent = cur===9 ? "إرسال ومعرفة النتيجة" : "التالي";
+}
+function next(){
+  if(ans[cur]===null){$("warn").textContent="من فضلكِ اختاري إجابة قبل المتابعة 🤍";return}
+  if(cur<9){cur++;render();return}
+  const miss = ans.indexOf(null);
+  if(miss>-1){cur=miss;render();$("warn").textContent="يبقى هذا السؤال بدون إجابة، أكمليه لتظهر نتيجتكِ.";return}
+  finish();
+}
+function finish(){
+  const c = {chase:0,surrender:0,conscious:0};
+  ans.forEach(k=>c[KEYS[k]]++);
+  const max = Math.max(...Object.values(c));
+  const key = TIE_ORDER.find(k=>c[k]===max);
+  const r = R[key];
+  const buy = BUY_URL ? `<a class="btn gold" href="${BUY_URL}" target="_blank" rel="noopener">اشتري الكتاب بالدولار</a>`
+     : `<span class="tag" style="font-size:16px;padding:6px 16px">${BUY_LABEL}</span>`;
+  $("result").innerHTML = `
+  <div class="card">
+    <img class="logo" src="${LOGO_SRC}" alt="شعار Mouna Astuces" style="display:block;margin:0 auto 6px;height:64px">
+    <div style="text-align:center"><span class="tag">نتيجتكِ</span></div>
+    <h1 style="text-align:center">نمطكِ: «${r.name}»</h1>
+    <p>${r.text}</p>
+    <div class="hr"></div>
+    <h2>كيف يعالجكِ كتاب «شفرة التناغم»؟</h2>
+    <ul>${r.book.map(b=>`<li><b>${b[0]}</b><br>${b[1]}</li>`).join("")}</ul>
+  </div>
+  <div class="card">
+    <h2>ماذا ستجدين في الكتاب؟</h2>
+    <p>كتاب إلكتروني متكامل من تأليف الأخصائية والمدربة المعتمدة <b>Coach Mouna / A.L</b> (Mouna Astuces)، يضم 5 فصول عملية مبنية على واقع الاستشارات وعلم النفس والذكاء العاطفي والإرشاد الأسري، بعيداً عن النصائح السطحية أو العشوائية. يحتوي على أمثلة واقعية وحوارات تطبيقية وتمارين عملية في كل محطة لتنتقلي من رد الفعل العشوائي إلى الفعل الواعي والأنوثة المتزنة، مع التزام بالأسس النفسية والعلمية السليمة واحترام القيم والثوابت، دون خرافات أو معتقدات طاقة مخالفة.</p>
+    <div class="hr"></div>
+    <h2>كيف تحصلين على الكتاب؟</h2>
+    <p>لطلب الكتاب والحصول على تفاصيل الدفع والاستلام، يرجى التواصل معي مباشرة عبر تطبيق الواتساب بالضغط على الزر أدناه، وستظهر لكِ رسالة جاهزة (مرحباً، أنا مهتمة بطلب كتاب شفرة التناغم) لتأكيد طلبكِ فوراً.</p>
+    <p style="text-align:center"><a class="btn gold" href="${WA_URL}" target="_blank" rel="noopener">اطلبي الكتاب عبر واتساب</a><br><span style="color:#555;font-size:15px" dir="ltr">0791672410</span></p>
+  </div>
+  <div style="text-align:center"><button class="btn ghost" id="again">إعادة الاختبار</button></div>`;
+  $("again").onclick = restart;
+  show("result");
+}
+function restart(){cur=0;ans=new Array(10).fill(null);render();show("quiz")}
+
+if(USE_EMBEDDED_LOGO)document.querySelectorAll(".logo").forEach(i=>i.src=LOGO_SRC);
+$("start").onclick = restart;
+$("restartTop").onclick = restart;
+$("next").onclick = next;
+$("prev").onclick = ()=>{if(cur>0){cur--;render()}};
+</script>
+</body>
+</html>
